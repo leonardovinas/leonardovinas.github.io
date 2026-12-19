@@ -4,6 +4,13 @@ const root = document.documentElement
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
 let smoothScroll
 let motionContext
+
+function desplazarConLenis(posicion, opciones) {
+  if (!smoothScroll) return false
+  smoothScroll.scrollTo(posicion, opciones)
+  return true
+}
+
 const menu = $('#menu')
 const compact = matchMedia('(max-width:1024px)')
 function setMenu(open) {
@@ -38,57 +45,6 @@ function measureHeader() {
 measureHeader()
 new ResizeObserver(measureHeader).observe(header)
 window.addEventListener('scroll', updateHeaderColor, {passive:true})
-let sectionScrollFrame
-function cancelSectionScroll() {
-  cancelAnimationFrame(sectionScrollFrame)
-}
-window.addEventListener('wheel', cancelSectionScroll, {passive:true})
-window.addEventListener('touchstart', cancelSectionScroll, {passive:true})
-window.addEventListener('popstate', cancelSectionScroll)
-document.addEventListener('keydown', cancelSectionScroll)
-document.addEventListener('click', event => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
-      event.ctrlKey || event.shiftKey || event.altKey) return
-  const link = event.target.closest('a[href^="#"]')
-  if (!link) return
-  const target = document.getElementById(link.hash.slice(1))
-  if (!target) return
-
-  event.preventDefault()
-  cancelSectionScroll()
-  const start = window.scrollY
-  const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0
-  let destination = -offset
-  // Read layout offsets so a ScrollTrigger reveal cannot shift the destination.
-  for (let element = target; element; element = element.offsetParent) {
-    destination += element.offsetTop
-  }
-  const maxScroll = root.scrollHeight - root.clientHeight
-  const end = Math.max(0, Math.min(maxScroll, destination))
-  if (location.hash !== link.hash) history.pushState(null, '', link.hash)
-
-  function focusDestination() {
-    if (!target.hasAttribute('tabindex')) target.tabIndex = -1
-    target.focus({preventScroll:true})
-  }
-  if (smoothScroll) {
-    smoothScroll.scrollTo(end,{duration:.65, onComplete:focusDestination})
-    return
-  }
-
-  const started = performance.now()
-  function step(timestamp) {
-    const progress = Math.min(1, (timestamp - started) / 520)
-    const eased = progress * progress * (3 - 2 * progress)
-    window.scrollTo({top:start + (end - start) * eased, behavior:'instant'})
-    if (progress < 1) {
-      sectionScrollFrame = requestAnimationFrame(step)
-    } else {
-      focusDestination()
-    }
-  }
-  sectionScrollFrame = requestAnimationFrame(step)
-})
 const theme = $('#theme')
 function setTheme(light) {
   root.dataset.theme = light ? 'light' : 'dark'
@@ -116,7 +72,16 @@ const form=$('form'), send=$('#enviar')
 const url='https://wa.me/'+whatsapp
 if(whatsapp){
   $('#aviso').hidden=true
-  document.querySelectorAll('.direct').forEach(a=>a.href=url)
+  for (const button of document.querySelectorAll('button.direct')) {
+    const link = document.createElement('a')
+    link.className = button.className
+    link.href = url
+    if (button.hasAttribute('aria-label')) {
+      link.setAttribute('aria-label', button.getAttribute('aria-label'))
+    }
+    link.append(...button.childNodes)
+    button.replaceWith(link)
+  }
 }
 form.oninput=e=>{
   e.target.setCustomValidity('')
@@ -138,6 +103,7 @@ form.onsubmit=e=>{
   $('output').textContent=msg
   if(whatsapp){send.href=url+'?text='+encodeURIComponent(msg);send.hidden=false}
 }
+form.querySelector('fieldset').disabled = false
 const art = $('.art')
 const canvas = art.querySelector('canvas')
 const ctx = canvas.getContext('2d')

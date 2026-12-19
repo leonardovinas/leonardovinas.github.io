@@ -4,35 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Distrito Barber Club · Demo</title>
+  <link rel="canonical" href="https://leonardovinas.github.io/solucionesBernal/barberia/">
+  <script defer src="../rutas.js"></script>
   <link rel="stylesheet" href="../estilos.css">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<aside class="regreso"><a href="../index.html#ejemplos">← Volver a Soluciones Bernal</a>Demo de comercio ficticio</aside>
+<aside class="regreso"><a href="../" data-desplazar="ejemplos">← Volver a Soluciones Bernal</a>Demo de comercio ficticio</aside>
 <header class="ancho">
-  <a class="sello" href="#inicio" aria-label="Distrito Barber Club, inicio">DBC</a>
+  <button class="sello" type="button" data-desplazar="inicio" aria-label="Distrito Barber Club, inicio">DBC</button>
   <nav aria-label="Barbería">
-    <a href="#club">El club</a>
-    <a href="#servicios">Servicios</a>
-    <a href="#local">El local</a>
+    <button type="button" data-desplazar="club">El club</button>
+    <button type="button" data-desplazar="servicios">Servicios</button>
+    <button type="button" data-desplazar="local">El local</button>
   </nav>
 </header>
 <main>
-  <section id="inicio">
+  <section data-seccion="inicio">
     <div class="retrato" role="img" aria-label="Un barbero trabajando en el perfil de un corte"></div>
     <div class="ancho rotulo">
       <h1>Distrito <span>Barber Club</span></h1>
       <p>Barbería de barrio en Bernal</p>
-      <a class="visita" href="#local">Ver horarios y ubicación</a>
+      <button class="visita" type="button" data-desplazar="local">Ver horarios y ubicación</button>
     </div>
   </section>
-  <section id="club">
+  <section data-seccion="club">
     <div class="ancho columnas">
       <h2>El club</h2>
       <p>En Distrito, el corte empieza con una charla frente al espejo. Contanos cómo te peinás, qué te gusta y cuánto tiempo tenés a la mañana. Con eso elegimos juntos el corte.</p>
     </div>
   </section>
-  <section class="ancho columnas" id="servicios">
+  <section class="ancho columnas" data-seccion="servicios">
     <h2>Servicios</h2>
     <dl>
       <dt>Corte clásico o degradado</dt>
@@ -43,7 +45,7 @@
       <dd>El servicio completo con toalla caliente y bálsamo al terminar.</dd>
     </dl>
   </section>
-  <section id="local">
+  <section data-seccion="local">
     <div class="ancho columnas">
       <div><h2>El local</h2><p>Pasaje del Sol 485, Bernal</p></div>
       <div>
@@ -55,8 +57,8 @@
   </section>
 </main>
 <footer class="ancho">
-  <a href="../index.html#ejemplos">Volver a Soluciones Bernal</a>
-  <a href="#inicio">Subir ↑</a>
+  <a href="../" data-desplazar="ejemplos">Volver a Soluciones Bernal</a>
+  <button type="button" data-desplazar="inicio">Subir ↑</button>
 </footer>
 </body>
 </html>

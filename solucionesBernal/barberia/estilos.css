@@ -7,22 +7,31 @@ body {
   font-family: Arial, sans-serif;
 }
 .regreso { background: #302e29; color: var(--papel); }
-header, footer, #local p {
+header, footer, [data-seccion="local"] p {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 header, footer { padding-block: 24px; }
-header a { text-decoration: none; font-weight: bold; }
-nav a:hover { text-decoration: underline; }
+:where(button[data-desplazar]) {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+button[data-desplazar]:focus-visible { outline: 3px solid var(--oro); outline-offset: 5px }
+header :where(button) { text-decoration: none; font-weight: bold; }
+nav button:hover { text-decoration: underline; }
 .sello {
   color: var(--oro);
   font: bold 28px Georgia, serif;
   letter-spacing: -.09em;
   border-block: 2px solid;
 }
-#inicio { position: relative; isolation: isolate; overflow: hidden; }
+[data-seccion="inicio"] { position: relative; isolation: isolate; overflow: hidden; }
 .retrato {
   position: absolute;
   z-index: -1;
@@ -69,15 +78,15 @@ h1 span { display: block; font-size: .54em; color: var(--oro); }
   gap: 32px;
   padding-block: clamp(48px, 6vw, 96px);
 }
-#club { background: var(--papel); color: var(--tinta); }
-#club p { margin: 0; font: 24px/1.5 Georgia, serif; }
+[data-seccion="club"] { background: var(--papel); color: var(--tinta); }
+[data-seccion="club"] p { margin: 0; font: 24px/1.5 Georgia, serif; }
 h2 { margin: 0; font-size: clamp(38px, 5vw, 74px); }
 dl { margin: 0; }
 dt { color: var(--oro); font: bold 26px Georgia, serif; }
 dd { margin: 8px 0 0; line-height: 1.65; }
 dd + dt { border-top: 1px solid #746955; margin-top: 25px; padding-top: 25px; }
-#local { background: #813420; }
-#local p { margin: 14px 0 0; }
+[data-seccion="local"] { background: #813420; }
+[data-seccion="local"] p { margin: 14px 0 0; }
 footer { flex-wrap: wrap; }
 @media (max-width: 760px) {
   .columnas { grid-template-columns: 1fr; }
@@ -88,6 +97,6 @@ footer { flex-wrap: wrap; }
   .retrato::after { background: linear-gradient(transparent 25%, var(--tinta)); }
   .rotulo { padding: 52vw 0 42px; }
   h1 { font-size: 16vw; }
-  .rotulo p, #club p { font-size: 20px; }
-  #local p { font-size: 16px; }
+  .rotulo p, [data-seccion="club"] p { font-size: 20px; }
+  [data-seccion="local"] p { font-size: 16px; }
 }

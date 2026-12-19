@@ -31,6 +31,8 @@
   --link: #184cb7;
   --accent: #a8440b;
 }
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: .35s }
 html { scroll-padding-top: calc(var(--header-height, 92px) + 16px) }
 html.lenis, html.lenis body { height: auto }
 .lenis.lenis-smooth iframe { pointer-events: none }
@@ -59,15 +61,24 @@ header {
   transition: color var(--ease), border-color var(--ease);
 }
 [data-theme="light"] header { --header-surface: color-mix(in srgb, #eaf0fa var(--header-scroll, 0%), transparent) }
-a { color: var(--link); text-decoration: none; font-weight: 600 }
-a:hover, summary:hover { color: var(--accent) }
+a, :where(button[data-desplazar]) { color: var(--link); text-decoration: none; font-weight: 600 }
+a:hover, :where(button[data-desplazar]):hover, summary:hover { color: var(--accent) }
+:where(button[data-desplazar]) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  text-align: start;
+  cursor: pointer;
+}
 nav { gap: 28px }
-nav a { color: var(--muted); font-size: .9rem }
-:root:not([data-theme="light"]) header.scrolled nav a:not(:hover) { color: #b5bfce }
-nav a {
+nav button { color: var(--muted); font-size: .9rem }
+:root:not([data-theme="light"]) header.scrolled nav button:not(:hover) { color: #b5bfce }
+nav button {
   position: relative;
 }
-nav a::after {
+nav button::after {
   content: '';
   position: absolute;
   inset: auto 0 -4px;
@@ -77,37 +88,17 @@ nav a::after {
   transform-origin: left;
   transition: transform var(--ease);
 }
-nav a:is(:hover,:focus-visible)::after { transform: scaleX(1) }
+nav button:is(:hover,:focus-visible)::after { transform: scaleX(1) }
 .brand { gap: 11px; color: var(--text); font: 700 1.3rem/1.1 var(--heading); white-space: nowrap }
 .brand i {
-  display: grid;
-  place-items: center;
   flex: none;
   width: 40px;
   height: 40px;
-  border: 1px solid #76a6ff80;
   border-radius: 12px;
-  background: linear-gradient(145deg,#41454d,#25272c);
+  background: url("imagenes/soluciones-bernal.png") center / 100% 100% no-repeat;
   box-shadow: 0 0 20px #3b82f643, inset 0 0 10px #ffffff24;
-  color: #ffbf72;
 }
-.brand i::before {
-  content: '';
-  width: 72%;
-  aspect-ratio: 160 / 127;
-  background: currentColor;
-  clip-path: polygon(
-    0.0% 22.8%, 11.9% 26.8%, 15.0% 22.8%, 17.5% 1.6%, 20.0% 0.0%,
-    30.6% 14.2%, 37.5% 14.2%, 45.0% 0.0%, 48.1% 0.8%, 50.6% 15.7%,
-    56.9% 19.7%, 70.6% 9.4%, 73.8% 11.8%, 72.5% 29.9%, 77.5% 36.2%,
-    91.9% 31.5%, 95.0% 34.6%, 86.9% 48.8%, 89.4% 56.7%, 99.4% 59.8%,
-    100.0% 63.0%, 91.3% 71.7%, 92.5% 79.5%, 98.8% 84.3%, 98.1% 87.4%,
-    88.8% 92.9%, 88.8% 97.6%, 78.1% 100.0%, 79.4% 88.2%, 78.1% 74.8%,
-    75.0% 62.2%, 69.4% 49.6%, 60.6% 38.6%, 50.0% 31.5%, 39.4% 27.6%,
-    28.7% 26.8%, 19.4% 28.3%, 10.0% 36.2%, 6.3% 34.6%
-  );
-}
-button, .float {
+:where(button:not([data-desplazar])), .float {
   cursor: pointer;
   border: 1px solid var(--line);
   background: var(--panel);
@@ -209,7 +200,7 @@ p, li { color: var(--muted); font-size: clamp(1rem,1.65vw,1.125rem) }
 
 .block, .tools, footer { position: relative; z-index: 1 }
 .block { padding-block: clamp(48px,8vw,104px); border-bottom: 1px solid var(--divider) }
-.block:has(+ #ejemplos, + #contacto) { border-bottom: 0 }
+.block:has(+ [data-seccion="ejemplos"], + [data-seccion="contacto"]) { border-bottom: 0 }
 .cards, .duo { display: grid; gap: clamp(16px,2.4vw,28px) }
 .cards { grid-template-columns: minmax(0,1.25fr) repeat(2,minmax(0,1fr)) }
 .duo { grid-template-columns: repeat(2,minmax(0,1fr)) }
@@ -243,8 +234,8 @@ article small {
   background: color-mix(in srgb,var(--spot) 18%,transparent);
   padding: 3px 9px;
 }
-#ejemplos, #contacto { background: color-mix(in srgb,var(--section-gray) 80%,transparent); border-radius: 24px; padding-inline: clamp(16px,3.4vw,42px) }
-#ejemplos > h2, #contacto > div :is(h2,p,.direct) { color: #111827 }
+[data-seccion="ejemplos"], [data-seccion="contacto"] { background: color-mix(in srgb,var(--section-gray) 80%,transparent); border-radius: 24px; padding-inline: clamp(16px,3.4vw,42px) }
+[data-seccion="ejemplos"] > h2, [data-seccion="contacto"] > div :is(h2,p,.direct) { color: #111827 }
 .demo { display: block; font-weight: 400; box-shadow: 0 12px 28px #050a1926 }
 .demo:is(:hover,:focus-visible) { translate: 0 -6px; border-color: var(--focus); color: var(--text); box-shadow: 0 12px 42px #2563eb55 }
 .demo { transition: translate var(--ease), border-color var(--ease), box-shadow var(--ease), background-color var(--ease), color var(--ease) }
@@ -320,7 +311,7 @@ li h3 { color: var(--text); margin: 0 0 8px }
 .paused .tools div + div { display: none }
 .paused .tools div { animation: none }
 
-#sobre { align-items: center }
+[data-seccion="sobre"] { align-items: center }
 .portrait-stage {
   --portrait-lilac: #ad84ff;
   --portrait-orange: #ff9a5a;
@@ -405,9 +396,9 @@ details p { margin-top: 0; max-width: 65ch }
 details[open] p { animation: detail-in .35s ease both }
 @keyframes detail-in { from { opacity: .4; transform: translateY(-4px) } }
 
-#contacto { align-items: start }
-#contacto > div .direct { text-decoration: underline; text-underline-offset: .22em }
-#contacto #aviso {
+[data-seccion="contacto"] { align-items: start }
+[data-seccion="contacto"] > div .direct { text-decoration: underline; text-underline-offset: .22em }
+[data-seccion="contacto"] #aviso {
   margin-top: 22px;
   padding: 12px 14px;
   background: color-mix(in srgb, #FFFFFF 50%, var(--section-gray));
@@ -416,6 +407,7 @@ details[open] p { animation: detail-in .35s ease both }
   color: #222222;
   font-size: .875rem;
 }
+fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0 }
 label { display: block; margin-bottom: 16px; font-size: .92rem; font-weight: 500 }
 input, textarea {
   width: 100%;
@@ -505,8 +497,8 @@ output:not(:empty) { margin: 20px 0 }
     background: color-mix(in srgb,#292b30 var(--header-scroll,0%),var(--panel));
   }
   [data-theme="light"] #menu:not([hidden]) + nav { background: var(--panel) }
-  #principal a { padding: 12px 4px; border-top: 1px solid var(--divider); color: var(--text); font-size: 1rem }
-  #principal a::after { bottom: 0 }
+  #principal button { padding: 12px 4px; border-top: 1px solid var(--divider); color: var(--text); font-size: 1rem }
+  #principal button::after { bottom: 0 }
 }
 @media (max-width:900px) {
   .cards { grid-template-columns: repeat(2,minmax(0,1fr)) }
@@ -521,7 +513,7 @@ output:not(:empty) { margin: 20px 0 }
   .brand { font-size: 1.1rem }
   .line { gap: 14px }
   section.duo h2 { margin-bottom: 0 }
-  #contacto h2, #sobre h2 { margin-bottom: 20px }
+  [data-seccion="contacto"] h2, [data-seccion="sobre"] h2 { margin-bottom: 20px }
 }
 @media (max-width:560px) {
   .cards { grid-template-columns: minmax(0,1fr) }

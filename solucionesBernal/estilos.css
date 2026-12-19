@@ -1,3 +1,5 @@
+@view-transition { navigation: auto; }
+::view-transition-group(root) { animation-duration: .35s }
 * { box-sizing: border-box; }
 body { margin: 0; color: #10254b; font: 16px/1.5 "Segoe UI", Arial, sans-serif; }
 a { color: inherit; text-underline-offset: 5px; }
