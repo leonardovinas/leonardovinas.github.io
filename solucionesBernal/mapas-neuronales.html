@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapas neuronales · Soluciones Bernal</title>
+<style>
+  *{box-sizing:border-box}
+  :root{color-scheme:dark}
+  body{margin:0;background:#050a19;color:#f5f7ff;font:16px/1.5 'Segoe UI',system-ui,sans-serif}
+  main{width:min(960px,90%);margin:auto;padding:32px 0 64px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  a{color:#a5c7ff;text-underline-offset:4px}
+  button{font:inherit;color:inherit;background:#101b34;border:1px solid #354567;border-radius:9px;padding:8px 13px;cursor:pointer}
+  h1{font-size:clamp(34px,7vw,62px);line-height:1.06;letter-spacing:-.05em;margin:30px 0}
+  h2{font-size:clamp(20px,4vw,27px);letter-spacing:-.03em;margin:0}
+  h2 span{color:#a5c7ff;margin-right:.45em;font-size:.72em}
+  p{margin:5px 0 20px;color:#b6c4df}
+  section{border-top:1px solid #263552;padding:22px 0 32px}
+  canvas{display:block;width:100%;height:clamp(240px,44vw,410px);border-radius:18px;border:1px solid #283858;background:radial-gradient(ellipse at 50% 45%,#142557,#091127 57%,#070c1c)}
+</style>
+<main>
+  <header><a href="./">← Volver a Soluciones Bernal</a><button type="button">Pausar animaciones</button></header>
+  <h1>Mapas neuronales</h1>
+  <section>
+    <h2><span>A</span> Red neuronal orgánica</h2>
+    <p>Grupos de nodos unidos por conexiones irregulares.</p>
+    <canvas role="img" aria-label="Red neuronal de forma irregular con pulsos que recorren sus ramas"></canvas>
+  </section>
+  <section>
+    <h2><span>B</span> Red neuronal por capas</h2>
+    <p>Señales que avanzan de izquierda a derecha entre columnas de nodos.</p>
+    <canvas role="img" aria-label="Red neuronal de cinco columnas con señales que avanzan hacia la derecha"></canvas>
+  </section>
+  <section>
+    <h2><span>C</span> Esfera neuronal</h2>
+    <p>Una red tridimensional que gira y responde al mouse.</p>
+    <canvas role="img" aria-label="Red neuronal esférica que gira y se inclina con el mouse"></canvas>
+  </section>
+</main>
+<script>
+  const TAU = 2 * Math.PI
+  const colors = ['#63b9ff', '#ad84ff', '#ff9a5a']
+  let seed = 410
+  function random() {
+    seed = (1664525 * seed + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  function nearby(nodes, radius, maxLinks) {
+    const pairs = new Map()
+    nodes.forEach(([x, y, z], a) => {
+      nodes.map(([px, py, pz], b) => ({b, distance: Math.hypot(x-px, y-py, z-pz)}))
+        .filter(({b, distance}) => a !== b && distance < radius)
+        .sort((first, second) => first.distance - second.distance)
+        .slice(0, maxLinks)
+        .forEach(({b}) => {
+          const from = Math.min(a, b), to = Math.max(a, b)
+          pairs.set(from + ':' + to, [from, to])
+        })
+    })
+    return [...pairs.values()]
+  }
+
+  const centers = [[-.79,.10],[-.53,-.30],[-.47,.43],[-.10,-.43],[.03,.03],[.24,.39],[.49,-.28],[.74,.08]]
+  const organic = centers.flatMap(([x,y]) => [
+    [x,y,0],
+    ...Array.from({length:8}, () => {
+      const angle = random()*TAU, radius = .10+random()*.23
+      return [x+radius*Math.cos(angle),y+radius*Math.sin(angle),0]
+    })
+  ])
+  const organicEdges = nearby(organic,.37,4)
+  for (const [from,to] of [[0,1],[0,2],[1,3],[1,4],[2,4],[2,5],[3,6],[4,6],[5,7],[6,7]]) {
+    organicEdges.push([from*9,to*9])
+  }
+
+  const layered = [], layeredEdges = []
+  let previous = []
+  for (const [column, count] of [3, 5, 6, 5, 3].entries()) {
+    const current = Array.from({length:count}, (_, row) => {
+      const index = layered.length
+      layered.push([(column-2)*.43, (row-(count-1)/2)*.26, 0])
+      return index
+    })
+    for (const from of previous) {
+      for (const to of current) layeredEdges.push([from,to])
+    }
+    previous = current
+  }
+
+  const sphere = Array.from({length:142}, (_, index) => {
+    const y = 1-2*(index+.5)/142, radius = Math.sqrt(1-y*y)
+    return [radius*Math.cos(index*2.399963),y,radius*Math.sin(index*2.399963)]
+  })
+  const graphs = [
+    {nodes:organic,edges:organicEdges},
+    {nodes:layered,edges:layeredEdges},
+    {nodes:sphere,edges:nearby(sphere,.48,5)}
+  ]
+
+  const toggle = document.querySelector('button')
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let time = 0, last = 0
+  const views = Array.from(document.querySelectorAll('canvas'), (canvas, index) => {
+    const view = {canvas,index,ctx:canvas.getContext('2d'),pointerX:0,pointerY:0,visible:true}
+    canvas.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return
+      const rect = canvas.getBoundingClientRect()
+      view.pointerX = (event.clientX-rect.left)/rect.width-.5
+      view.pointerY = (event.clientY-rect.top)/rect.height-.5
+    })
+    canvas.addEventListener('pointerleave', () => { view.pointerX=0; view.pointerY=0 })
+    return view
+  })
+
+  function dot(ctx,x,y,radius,color,glow) {
+    ctx.fillStyle = color
+    ctx.shadowColor = color
+    ctx.shadowBlur = glow
+    ctx.beginPath()
+    ctx.arc(x,y,radius,0,TAU)
+    ctx.fill()
+    ctx.shadowBlur = 0
+  }
+
+  function draw(view) {
+    const {canvas,ctx,index,pointerX,pointerY} = view
+    const width = canvas.clientWidth, height = canvas.clientHeight
+    const ratio = canvas.width/width
+    ctx.setTransform(ratio,0,0,ratio,0,0)
+    ctx.clearRect(0,0,width,height)
+    const isSphere = index===2
+    const {nodes,edges} = graphs[index]
+    const scaleX = isSphere ? Math.min(width,height)*.37 : Math.min(width*.43,height*.95)
+    const scaleY = isSphere ? scaleX : height*.48
+    const turn = time*.35+pointerX*.95
+    const pitch = .22+pointerY*.8
+    const points = nodes.map(([x,y,z], node) => {
+      if (isSphere) {
+        const rx = x*Math.cos(turn)-z*Math.sin(turn)
+        const depth = z*Math.cos(turn)+x*Math.sin(turn)
+        const ry = y*Math.cos(pitch)-depth*Math.sin(pitch)
+        z = depth*Math.cos(pitch)+y*Math.sin(pitch)
+        const perspective = 1/(1-z*.18)
+        return [width/2+rx*scaleX*perspective,height/2+ry*scaleY*perspective,z]
+      }
+      const drift = index===0 ? Math.sin(time*.85+node*.51)*3 : 0
+      return [width/2+x*scaleX+pointerX*7,height/2+y*scaleY+drift+pointerY*9,0]
+    })
+    edges.forEach(([from,to], edge) => {
+      const [x,y,z] = points[from], [nx,ny,nz] = points[to]
+      ctx.globalAlpha = isSphere ? .16+.18*Math.max(0,(z+nz)/2) : index===1 ? .25 : .33
+      ctx.strokeStyle = colors[edge%5===0?1:0]
+      ctx.lineWidth = index===1 ? .8 : 1
+      ctx.beginPath()
+      ctx.moveTo(x,y)
+      ctx.lineTo(nx,ny)
+      ctx.stroke()
+      if (edge% (index===1 ? 4 : 7) !== 0) return
+      const phase = index===1 ? nodes[from][0]*-.58+edge*.017 : edge*.373
+      const t = ((time*.53+phase)%1+1)%1
+      ctx.globalAlpha = Math.sin(t*Math.PI)*.86
+      dot(ctx,x+(nx-x)*t,y+(ny-y)*t,2.15,colors[edge%3],11)
+    })
+    points.forEach(([x,y,z], node) => {
+      const hub = index===0 && node%9===0
+      const color = colors[node%11===0?2:node%4===0?1:0]
+      ctx.globalAlpha = isSphere ? .55+z*.36 : .84
+      const radius = hub ? 3.6 : isSphere ? 1.75+z*.62 : index===1 ? 3.5 : 2
+      dot(ctx,x,y,radius,color,hub||index===1?12:6)
+    })
+    ctx.globalAlpha = 1
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) views.find(view => view.canvas === entry.target).visible = entry.isIntersecting
+  })
+  const resize = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      const view = views.find(item => item.canvas === entry.target)
+      const ratio = Math.min(devicePixelRatio,2)
+      view.canvas.width = Math.round(view.canvas.clientWidth*ratio)
+      view.canvas.height = Math.round(view.canvas.clientHeight*ratio)
+      if (view.canvas.width > 0) draw(view)
+    }
+  })
+  for (const view of views) {
+    resize.observe(view.canvas)
+    observer.observe(view.canvas)
+  }
+  function updateToggle() {
+    toggle.textContent = paused ? 'Reanudar animaciones' : 'Pausar animaciones'
+  }
+  toggle.addEventListener('click', () => {
+    paused = !paused
+    updateToggle()
+  })
+  updateToggle()
+  function animate(now) {
+    if (now-last >= 30) {
+      if (!paused) {
+        time += Math.min(now-last,65)/1000
+        for (const view of views) if (view.visible && view.canvas.width > 0) draw(view)
+      }
+      last = now
+    }
+    requestAnimationFrame(animate)
+  }
+  requestAnimationFrame(animate)
+</script>
+</html>
